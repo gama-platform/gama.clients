@@ -23,13 +23,13 @@ it('basic reload returns CommandExecutedSuccessfully', async () => {
 it('seed changes after reload (model without fixed seed)', async () => {
     await ctx.load(MODEL_EMPTY, 'ex');
 
-    const seedBefore = await ctx.client.expression('seed');
+    const seedBefore = await ctx.client.expression('simulation.seed');
     expect(seedBefore.type).toBe(MessageTypes.CommandExecutedSuccessfully);
     const prevSeed = seedBefore.content;
 
     await ctx.client.reload();
 
-    const seedAfter = await ctx.client.expression('seed');
+    const seedAfter = await ctx.client.expression('simulation.seed');
     expect(seedAfter.type).toBe(MessageTypes.CommandExecutedSuccessfully);
     expect(seedAfter.content).not.toBe(prevSeed);
 });
@@ -39,7 +39,7 @@ it('reload with one parameter sets it correctly', async () => {
 
     await ctx.client.reload(undefined, [{ type: 'int', value: 123, name: 'i' }]);
 
-    const iResp = await ctx.client.expression('i');
+    const iResp = await ctx.client.expression('simulation.i');
     expect(iResp.type).toBe(MessageTypes.CommandExecutedSuccessfully);
     expect(iResp.content).toBe(123);
 });
@@ -53,7 +53,7 @@ it('reload with a different parameter value updates it correctly', async () => {
 
     await ctx.client.reload(undefined, [{ type: 'int', value: 777, name: 'i' }]);
 
-    const iResp = await ctx.client.expression('i');
+    const iResp = await ctx.client.expression('simulation.i');
     expect(iResp.type).toBe(MessageTypes.CommandExecutedSuccessfully);
     expect(iResp.content).toBe(777);
 });
@@ -73,9 +73,9 @@ it('reload with multiple parameters updates all of them', async () => {
     ];
     await ctx.client.reload(undefined, newParams);
 
-    expect((await ctx.client.expression('i')).content).toBe(200);
-    expect((await ctx.client.expression('f')).content).toBe(50.7);
-    expect((await ctx.client.expression('s')).content).toBe('reloaded');
+    expect((await ctx.client.expression('simulation.i')).content).toBe(200);
+    expect((await ctx.client.expression('simulation.f')).content).toBe(50.7);
+    expect((await ctx.client.expression('simulation.s')).content).toBe('reloaded');
 });
 
 it('reload with a non-existent experiment ID fails', async () => {
@@ -95,7 +95,7 @@ it('reload preserves experiment ID (can still interact with the same ID)', async
     await ctx.client.reload();
 
     // The same ID should still work — cycle should be 0 after reload
-    const cycleResp = await ctx.client.expression('cycle');
+    const cycleResp = await ctx.client.expression('simulation.cycle');
     expect(cycleResp.type).toBe(MessageTypes.CommandExecutedSuccessfully);
     expect(ctx.client.getExperimentId()).toBe(originalId);
 });
