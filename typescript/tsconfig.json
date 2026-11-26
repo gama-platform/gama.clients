@@ -17,6 +17,7 @@
     "noEmit": true,
 
     /* Interop Constraints */
+    "isolatedModules": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
 
