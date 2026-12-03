@@ -5,7 +5,7 @@
  */
 import { MessageTypes } from '../src/constants.ts';
 import {
-    MODEL_EMPTY, MODEL_FAULTY, MODEL_WITH_PARAMS, MODEL_INIT_ERROR,
+    MODEL_EMPTY, MODEL_FAULTY, MODEL_WITH_PARAMS, MODEL_RUNTIME_ERROR
 } from './helpers.ts';
 import { useClient } from './fixtures.ts';
 
@@ -101,7 +101,15 @@ it('reload preserves experiment ID (can still interact with the same ID)', async
 });
 
 it('reload on a model with a runtime error (runtime=true) returns success', async () => {
-    await ctx.load(MODEL_INIT_ERROR, 'exp', { runtime: true });
+    // 2026.11: MODEL_INIT_ERROR fails at load time, so use MODEL_RUNTIME_ERROR instead
+    // on a loaded experiment to verify reload recovers cleanly.
+    await ctx.load(MODEL_RUNTIME_ERROR, 'exp', { runtime: true });
+
+    try {
+        await ctx.client.step(1, true);
+    } catch (error) {
+        expect((error as Error).message).toMatch(/Division by zero/);
+    }
 
     const resp = await ctx.client.reload();
     expect(resp.type).toBe(MessageTypes.CommandExecutedSuccessfully);
