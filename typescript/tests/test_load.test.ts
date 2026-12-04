@@ -126,10 +126,10 @@ describe('load — error cases', () => {
 
     it('loads model with a runtime error in init (runtime=true) without crashing the client', async () => {
         // Python marks the assertion about the RuntimeError message as uncertain;
-        // we only assert the load itself succeeds before the runtime error fires.
+        // 2026.11: runs load synchronously and rejects with Division by zero.
         await expect(
             ctx.load(MODEL_INIT_ERROR, 'exp', { runtime: true })
-        ).resolves.toBeDefined();
+        ).rejects.toThrow(/Division by zero/);
     });
 });
 
